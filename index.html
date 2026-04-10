@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>咖啡冲煮指南</title>
+  <style>
+    :root {
+      --bg: #faf9f7;
+      --bg-warm: #f5f3ef;
+      --text: #1a1a1a;
+      --text-muted: #888;
+      --text-light: #bbb;
+      --accent: #2c2c2c;
+      --accent-warm: #8b7355;
+      --border: #e8e6e1;
+      --border-light: #f0eeea;
+      --ice: #c5e3f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 44px 24px 28px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .header .subtitle {
+      font-size: 22px;
+      font-weight: 300;
+      margin-top: 6px;
+      letter-spacing: 2px;
+    }
+
+    /* ── Main ── */
+    .main { max-width: 480px; margin: 0 auto; padding: 0 20px 60px; }
+
+    /* ── Section ── */
+    .section { margin-bottom: 28px; }
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* ── Mode Selector ── */
+    .mode-selector { display: flex; gap: 10px; }
+    .mode-btn {
+      flex: 1;
+      padding: 16px 12px;
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .mode-btn .mode-icon { font-size: 24px; display: block; margin-bottom: 6px; }
+    .mode-btn .mode-name { font-size: 14px; font-weight: 500; letter-spacing: 0.5px; }
+    .mode-btn .mode-desc { font-size: 10px; margin-top: 3px; opacity: 0.6; }
+
+    /* ── Coffee Amount ── */
+    .amount-display {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      margin: 20px 0;
+    }
+    .amount-value { font-size: 68px; font-weight: 200; line-height: 1; letter-spacing: -2px; }
+    .amount-unit { font-size: 16px; color: var(--text-muted); }
+    .amount-controls { display: flex; justify-content: center; gap: 14px; }
+    .amount-btn {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 22px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .amount-btn:active { background: var(--bg-warm); transform: scale(0.94); }
+
+    /* ── Result Cards (emoji style) ── */
+    .result-cards {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .result-card-item {
+      flex: 1;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px 12px;
+      text-align: center;
+      transition: opacity 0.3s;
+    }
+    .result-card-item.hidden { opacity: 0; pointer-events: none; }
+    .rc-emoji { font-size: 22px; display: block; margin-bottom: 6px; }
+    .rc-value {
+      font-size: 26px;
+      font-weight: 200;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .rc-unit { font-size: 11px; color: var(--text-muted); margin-left: 1px; }
+    .rc-label {
+      font-size: 10px;
+      color: var(--text-light);
+      letter-spacing: 1px;
+      margin-top: 5px;
+    }
+    .rc-temp {
+      text-align: center;
+      font-size: 11px;
+      color: var(--accent-warm);
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Steps Section ── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ── Step Card ── */
+    .step-card {
+      position: relative;
+      border-radius: 14px;
+      padding: 14px 12px 14px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
+      background: #fff;
+      transition: transform 0.15s;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+    }
+    .step-card:active { transform: scale(0.97); }
+
+    /* SVG 边框 */
+    .step-card svg.border-svg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .step-card svg.border-svg rect {
+      fill: none;
+      stroke-width: 1.5;
+    }
+    .step-card .border-rect {
+      stroke: #e0ddd8;
+      transition: stroke 0.3s;
+    }
+    .step-card.done .border-rect { display: none; }
+
+    /* 完成态：纯用 outline + box-shadow 叠加光晕，不用伪元素，排版完全不受影响 */
+    .step-card.done {
+      outline: 1.5px solid transparent;
+      box-shadow:
+        0 0 0 1.5px #c084fc,
+        0 0 8px  3px rgba(192,132,252,0.35),
+        0 0 16px 5px rgba(129,140,248,0.2),
+        0 0 24px 8px rgba(103,232,249,0.15),
+        0 0 30px 10px rgba(244,114,182,0.1);
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+    @keyframes glow-pulse {
+      0%, 100% {
+        box-shadow:
+          0 0 0 1.5px #c084fc,
+          0 0 8px  3px rgba(192,132,252,0.35),
+          0 0 16px 5px rgba(129,140,248,0.2),
+          0 0 24px 8px rgba(103,232,249,0.15),
+          0 0 30px 10px rgba(244,114,182,0.1);
+      }
+      50% {
+        box-shadow:
+          0 0 0 1.5px #818cf8,
+          0 0 10px 4px rgba(129,140,248,0.4),
+          0 0 20px 7px rgba(103,232,249,0.25),
+          0 0 28px 10px rgba(192,132,252,0.15),
+          0 0 36px 12px rgba(244,114,182,0.1);
+      }
+    }
+
+    /* 步骤插画区 */
+    .step-illus {
+      width: 100%;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+      font-size: 36px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* 步骤编号 */
+    .step-num {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .step-card.done .step-num { color: #b0a8f8; }
+
+    /* 步骤文字 */
+    .step-text {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text);
+      flex: 1;
+    }
+    .step-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    /* 倒计时显示 */
+    .step-timer {
+      display: none;
+      font-size: 22px;
+      font-weight: 200;
+      color: var(--text);
+      margin-top: 6px;
+      letter-spacing: 1px;
+    }
+    .step-card.timing .step-timer { display: block; }
+    .step-card.timing .step-text  { font-size: 11px; color: var(--text-muted); }
+    .step-card.timing .step-note  { display: none; }
+
+    /* 提示文字 */
+    .step-hint {
+      font-size: 10px;
+      color: var(--text-light);
+      margin-top: 5px;
+    }
+    .step-card.done .step-hint,
+    .step-card.timing .step-hint { display: none; }
+
+    /* 进度边框 */
+    .progress-rect {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      transition: none;
+    }
+
+    /* 重置按钮 */
+    .btn-reset {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-reset:active { background: var(--bg-warm); }
+
+    /* ── 器具切换器 ── */
+    .device-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .device-btn {
+      flex: 1;
+      padding: 12px 10px;
+      background: var(--bg-warm);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .device-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .device-btn .dev-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+    .device-btn .dev-name { font-size: 13px; font-weight: 600; letter-spacing: 0.5px; }
+    .device-btn .dev-sub  { font-size: 10px; margin-top: 2px; opacity: 0.6; }
+
+    /* V60 步骤注水节点提示 */
+    .pour-node {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent-warm);
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Pour Over Guide</h1>
+  <div class="subtitle">咖啡冲煮指南</div>
+</div>
+
+<div class="main">
+
+  <!-- 器具选择 -->
+  <div class="device-selector">
+    <div class="device-btn active" id="dev-clever" onclick="selectDevice('clever')">
+      <span class="dev-icon">🫙</span>
+      <span class="dev-name">聪明杯</span>
+      <span class="dev-sub">Clever Dripper</span>
+    </div>
+    <div class="device-btn" id="dev-v60" onclick="selectDevice('v60')">
+      <span class="dev-icon">🔻</span>
+      <span class="dev-name">V60 手冲杯</span>
+    </div>
+  </div>
+
+  <!-- 冲煮方式 -->
+  <div class="section">
+    <div class="section-label">冲煮方式</div>
+    <div class="mode-selector">
+      <div class="mode-btn active" onclick="selectMode('iced')">
+        <span class="mode-icon">🧊</span>
+        <span class="mode-name">冰冲</span>
+      </div>
+      <div class="mode-btn" onclick="selectMode('hot')">
+        <span class="mode-icon">☕</span>
+        <span class="mode-name">热冲</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 咖啡粉量 -->
+  <div class="section">
+    <div class="section-label">咖啡粉量</div>
+    <div class="amount-display">
+      <span class="amount-value" id="beansAmount">20</span>
+      <span class="amount-unit">g</span>
+    </div>
+    <div class="amount-controls">
+      <button class="amount-btn" onclick="adjustBeans(-1)">−</button>
+      <button class="amount-btn" onclick="adjustBeans(1)">+</button>
+    </div>
+  </div>
+
+  <!-- 配方 emoji 卡片 -->
+  <div class="result-cards">
+    <div class="result-card-item">
+      <span class="rc-emoji">💧</span>
+      <div class="rc-value"><span id="resWater">200</span><span class="rc-unit">ml</span></div>
+      <div class="rc-label">热水</div>
+    </div>
+    <div class="result-card-item" id="iceCard">
+      <span class="rc-emoji">🧊</span>
+      <div class="rc-value"><span id="resIce">200</span><span class="rc-unit">g</span></div>
+      <div class="rc-label">冰块</div>
+    </div>
+  </div>
+  <div class="rc-temp" id="recipeTemp">中浅烘 100°C · 深烘 90°C</div>
+
+  <!-- 冲煮步骤 -->
+  <div class="section">
+    <div class="section-label">冲煮步骤</div>
+    <div class="steps-grid" id="stepsGrid"></div>
+    <button class="btn-reset" onclick="resetSteps()">↺ 重新开始</button>
+  </div>
+
+</div>
+
+<script>
+/* ─── Emoji 插画 ─── */
+const illustrations = {
+  rinse:   '🫗',
+  ice:     '🧊',
+  preheat: '☕',
+  steep:   '⏳',
+  beans:   '🫘',
+  bloom:   '💧',
+  pour:    '💧',
+  spin:    '🌀',
+  drip:    '🆗',
+  shake:   '🤙',
+};
+
+/* ══════════════════════════════════════════
+   聪明杯配方
+══════════════════════════════════════════ */
+const cleverRecipes = {
+  iced: {
+    beans: 20, water: 200, ice: 200,
+    temp: '中浅烘 100°C · 深烘 90°C',
+    steps: [
+      { label: '01', text: '充分润湿滤纸，确保完全贴合杯壁', type: 'tap', illus: 'rinse' },
+      { label: '02', text: '关闭阀门，注入 200ml 热水，静置预热', note: '预热完成后打开阀门，排出热水', type: 'tap', illus: 'preheat' },
+      { label: '03', text: '在下方承接杯中放入 {ice}g 冰块', type: 'tap', illus: 'ice' },
+      { label: '04', text: '关闭阀门，加入咖啡粉后注入 {water}ml 热水', note: '轻柔搅拌至粉末完全浸湿，浸泡 3 分钟', type: 'timer', duration: 180, illus: 'steep' },
+      { label: '05', text: '缓缓摇晃均匀，打开阀门', note: '待咖啡液与冰块自然融合，即可享用', type: 'tap', illus: 'drip' },
+    ]
+  },
+  hot: {
+    beans: 15, water: 300, ice: 0,
+    temp: '中浅烘 100°C · 深烘 90°C',
+    steps: [
+      { label: '01', text: '充分润湿滤纸，确保完全贴合杯壁', type: 'tap', illus: 'rinse' },
+      { label: '02', text: '关闭阀门，注入 200ml 热水，静置预热', note: '预热完成后打开阀门，排出热水', type: 'tap', illus: 'preheat' },
+      { label: '03', text: '关闭阀门，加入咖啡粉后注入 {water}ml 热水', note: '轻柔搅拌至粉末完全浸湿', type: 'tap', illus: 'pour' },
+      { label: '04', text: '浸泡 3 分钟', note: '浸泡结束后再次搅拌一次', type: 'timer', duration: 180, illus: 'steep' },
+      { label: '05', text: '打开阀门，待萃取完毕', note: '即可享用', type: 'tap', illus: 'drip' },
+    ]
+  }
+};
+
+/* ══════════════════════════════════════════
+   V60 配方
+   冰冲：20g粉 / 180g热水 / 120g冰（1:15总比）
+   热冲：15g粉 / 250g水（约1:16.7）
+══════════════════════════════════════════ */
+const v60Recipes = {
+  iced: {
+    beans: 20, water: 180, ice: 120,
+    temp: '中浅烘沸水 · 深烘 90°C',
+    steps: [
+      { label: '01', text: '润湿滤纸，预热滤杯', note: '在分享壶中放入 {ice}g 冰块', type: 'tap', illus: 'rinse' },
+      { label: '02', text: '加入咖啡粉', note: '将咖啡粉倒入滤杯，轻拍整平', type: 'tap', illus: 'beans' },
+      { label: '03', text: '第一注：注入 {pour1}g 热水', note: '0–10秒内完成，从中心向外均匀浸湿咖啡粉，等待至 45 秒', type: 'tap', illus: 'bloom', pourNode: '0 秒' },
+      { label: '04', text: '第二注：注入 {pour2}g 热水', note: '约 10 秒内完成，画圈注水', type: 'tap', illus: 'pour', pourNode: '45 秒' },
+      { label: '05', text: '第三注：注入最后 {pour3}g 热水', note: '约 10 秒内完成，共计 {water}g 热水', type: 'tap', illus: 'pour', pourNode: '1分30秒' },
+      { label: '06', text: '2分15秒时移走滤杯', note: '轻摇使冰融合，即可享用', type: 'tap', illus: 'drip' },
+    ]
+  },
+  hot: {
+    beans: 15, water: 250, ice: 0,
+    temp: '中浅烘 94°C · 深烘 90°C',
+    steps: [
+      { label: '01', text: '润湿滤纸，预热滤杯和分享壶', note: '倒掉冲洗水', type: 'tap', illus: 'rinse' },
+      { label: '02', text: '加入咖啡粉', note: '将咖啡粉倒入滤杯，轻拍整平', type: 'tap', illus: 'beans' },
+      { label: '03', text: '焖蒸：注入 {bloom}g 热水', note: '从中心向外画圈，均匀浸湿咖啡粉，15 秒时轻摇，静待至 45 秒', type: 'tap', illus: 'bloom', pourNode: '0 秒' },
+      { label: '04', text: '主注水：缓慢画圈注水至 {water}g', note: '从 45 秒开始，目标 1分15秒–1分30秒完成', type: 'tap', illus: 'pour', pourNode: '45 秒' },
+      { label: '05', text: 'Rao Spin：轻柔旋转滤杯一圈', note: '使粉床平坦，促进均匀萃取', type: 'tap', illus: 'spin' },
+      { label: '06', text: '静待滴滤完毕', note: '总时间约 3–3.5 分钟，粉床应平坦，即可享用', type: 'tap', illus: 'drip' },
+    ]
+  }
+};
+
+/* ─── 状态 ─── */
+let currentDevice = 'clever';   // 'clever' | 'v60'
+let currentMode   = 'iced';
+let currentBeans  = 20;
+let stepStates    = [];
+let timerIntervals = {};
+
+function getRecipes() {
+  return currentDevice === 'clever' ? cleverRecipes : v60Recipes;
+}
+
+/* ─── 器具切换 ─── */
+function selectDevice(device) {
+  currentDevice = device;
+  currentBeans  = getRecipes()[currentMode].beans;
+  document.getElementById('dev-clever').classList.toggle('active', device === 'clever');
+  document.getElementById('dev-v60').classList.toggle('active', device === 'v60');
+  updateUI();
+  resetSteps();
+}
+
+/* ─── 冲煮方式切换 ─── */
+function selectMode(mode) {
+  currentMode  = mode;
+  currentBeans = getRecipes()[mode].beans;
+  document.querySelectorAll('.mode-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', (mode === 'iced' && i === 0) || (mode === 'hot' && i === 1));
+  });
+  updateUI();
+  resetSteps();
+}
+
+/* ─── 粉量调节 ─── */
+function adjustBeans(delta) {
+  currentBeans = Math.max(10, Math.min(40, currentBeans + delta));
+  updateUI();
+}
+
+/* ─── 填充模板变量 ─── */
+function fillTemplate(str, water, ice, beans) {
+  // V60 冰冲三段注水：50 / 70 / 60 按比例缩放
+  const ratio = beans / getRecipes()[currentMode].beans;
+  const pour1 = Math.round(50 * ratio);
+  const pour2 = Math.round(70 * ratio);
+  const pour3 = Math.round(60 * ratio);
+  // V60 热冲焖蒸：粉量×2
+  const bloom = beans * 2;
+
+  return str
+    .replace('{water}', water)
+    .replace('{ice}',   ice)
+    .replace('{pour1}', pour1)
+    .replace('{pour2}', pour2)
+    .replace('{pour3}', pour3)
+    .replace('{bloom}', bloom);
+}
+
+/* ─── 主 UI 更新 ─── */
+function updateUI() {
+  const r     = getRecipes()[currentMode];
+  const ratio = currentBeans / r.beans;
+  const water = Math.round(r.water * ratio);
+  const ice   = Math.round(r.ice   * ratio);
+
+  document.getElementById('beansAmount').textContent = currentBeans;
+  document.getElementById('resWater').textContent    = water;
+  document.getElementById('resIce').textContent      = ice;
+  document.getElementById('iceCard').classList.toggle('hidden', ice === 0);
+  document.getElementById('recipeTemp').textContent  = r.temp;
+
+  renderSteps(water, ice);
+}
+
+/* ─── 渲染步骤卡片 ─── */
+function renderSteps(water, ice) {
+  const r    = getRecipes()[currentMode];
+  const grid = document.getElementById('stepsGrid');
+  grid.innerHTML = '';
+  stepStates = r.steps.map(() => 'idle');
+
+  r.steps.forEach((step, i) => {
+    const text = fillTemplate(step.text, water, ice, currentBeans);
+    const note = step.note ? fillTemplate(step.note, water, ice, currentBeans) : '';
+    const isTimer  = step.type === 'timer';
+    const illusHTML = illustrations[step.illus] || '';
+    const nodeHTML  = step.pourNode
+      ? `<span class="pour-node">▶ ${step.pourNode}</span><br>`
+      : '';
+
+    const card = document.createElement('div');
+    card.className = 'step-card';
+    card.id = `step-${i}`;
+    card.innerHTML = `
+      <svg class="border-svg" id="svg-${i}" viewBox="" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="grad-timer-${i}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#a78bf6"/>
+            <stop offset="40%"  stop-color="#67c6ea"/>
+            <stop offset="100%" stop-color="#6ee7b7"/>
+          </linearGradient>
+        </defs>
+        <rect class="border-rect" id="border-rect-${i}" x="0.75" y="0.75" width="99%" height="99%" rx="13" ry="13"/>
+        <rect class="progress-rect" id="progress-rect-${i}" x="0.75" y="0.75" width="99%" height="99%" rx="13" ry="13" style="display:none"/>
+      </svg>
+      <div class="step-illus">${illusHTML}</div>
+      <div class="step-num">${step.label}</div>
+      ${nodeHTML}
+      <div class="step-text">${text}</div>
+      ${note ? `<div class="step-note">${note}</div>` : ''}
+      ${isTimer ? `<div class="step-timer" id="timer-${i}">${Math.floor(step.duration/60)}:${String(step.duration%60).padStart(2,'0')}</div>` : ''}
+      <div class="step-hint">${isTimer ? '点击开始计时' : '点击完成'}</div>
+    `;
+
+    card.addEventListener('click', () => handleStepClick(i, step));
+    grid.appendChild(card);
+
+    requestAnimationFrame(() => initSvgViewBox(i));
+  });
+}
+
+/* ─── 初始化 SVG viewBox ─── */
+function initSvgViewBox(i) {
+  const card = document.getElementById(`step-${i}`);
+  const svg  = document.getElementById(`svg-${i}`);
+  if (!card || !svg) return;
+  const w = card.offsetWidth;
+  const h = card.offsetHeight;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  ['border-rect', 'progress-rect'].forEach(cls => {
+    const rect = document.getElementById(`${cls}-${i}`);
+    if (rect) {
+      rect.setAttribute('width',  w - 1.5);
+      rect.setAttribute('height', h - 1.5);
+    }
+  });
+}
+
+/* ─── 步骤点击处理 ─── */
+function handleStepClick(i, step) {
+  const state = stepStates[i];
+  if (state === 'done') return;
+  if (step.type === 'tap') {
+    markDone(i);
+  } else if (step.type === 'timer') {
+    if (state === 'idle') {
+      startTimer(i, step.duration);
+    } else if (state === 'timing') {
+      stopTimer(i);
+      markDone(i);
+    }
+  }
+}
+
+/* ─── 标记完成 ─── */
+function markDone(i) {
+  stepStates[i] = 'done';
+  const card = document.getElementById(`step-${i}`);
+  card.classList.remove('timing');
+  card.classList.add('done');
+  const prog = document.getElementById(`progress-rect-${i}`);
+  if (prog) prog.style.display = 'none';
+  const bord = document.getElementById(`border-rect-${i}`);
+  if (bord) bord.style.display = 'none';
+}
+
+/* ─── 启动倒计时 ─── */
+function startTimer(i, totalSec) {
+  stepStates[i] = 'timing';
+  const card = document.getElementById(`step-${i}`);
+  card.classList.add('timing');
+
+  const bord = document.getElementById(`border-rect-${i}`);
+  if (bord) bord.style.display = 'none';
+  const prog = document.getElementById(`progress-rect-${i}`);
+  if (!prog) return;
+  prog.style.display = 'block';
+
+  const w = card.offsetWidth;
+  const h = card.offsetHeight;
+  const r = 13;
+  const perimeter = 2 * (w - 1.5 + h - 1.5) - 8 * r + 2 * Math.PI * r;
+
+  prog.style.strokeDasharray  = perimeter;
+  prog.style.strokeDashoffset = perimeter;
+  prog.setAttribute('stroke', `url(#grad-timer-${i})`);
+
+  const timerEl = document.getElementById(`timer-${i}`);
+  const startTs = Date.now();
+
+  function tick() {
+    const elapsed   = (Date.now() - startTs) / 1000;
+    const remaining = Math.max(0, totalSec - elapsed);
+    const m = Math.floor(remaining / 60);
+    const s = Math.floor(remaining % 60);
+    if (timerEl) timerEl.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+    prog.style.strokeDashoffset = perimeter * (1 - Math.min(elapsed / totalSec, 1));
+    if (elapsed >= totalSec) {
+      stopTimer(i);
+      markDone(i);
+    }
+  }
+
+  timerIntervals[i] = setInterval(tick, 100);
+  tick();
+}
+
+/* ─── 停止倒计时 ─── */
+function stopTimer(i) {
+  clearInterval(timerIntervals[i]);
+  delete timerIntervals[i];
+}
+
+/* ─── 重置所有步骤 ─── */
+function resetSteps() {
+  Object.keys(timerIntervals).forEach(k => clearInterval(timerIntervals[k]));
+  timerIntervals = {};
+  const r     = getRecipes()[currentMode];
+  const ratio = currentBeans / r.beans;
+  const water = Math.round(r.water * ratio);
+  const ice   = Math.round(r.ice   * ratio);
+  renderSteps(water, ice);
+}
+
+/* ─── 初始化 ─── */
+updateUI();
+</script>
+
+</body>
+</html>
